@@ -9,6 +9,16 @@ uv sync
 uv run pre-commit install
 ```
 
+## Exercises
+
+Each exercise lives in its own folder under `snacks/`, with a `README.md`
+(the problem), the solution module and its tests. Run one exercise's tests with
+`uv run pytest snacks/<exercise>`.
+
+| Exercise | Topics |
+| --- | --- |
+| [mask_keys](snacks/mask_keys) | dicts, sets, recursion |
+
 ## Tooling
 
 | Tool | Purpose | Run manually |
