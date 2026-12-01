@@ -34,7 +34,7 @@ class MaskedKey(UserDict[str, Any]):
         elif isinstance(item, Mapping):
             item = MaskedKey(
                 item, sensitive_keys=self.sensitive_keys, mask_value=self.mask_value
-            )
+            ).data
         super().__setitem__(key, item)
 
 
