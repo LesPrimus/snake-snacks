@@ -19,6 +19,7 @@ Each exercise lives in its own folder under `snacks/`, with a `README.md`
 | --- | --- |
 | [mask_keys](snacks/mask_keys) | dicts, sets, recursion |
 | [parent_directory](snacks/parent_directory) | pathlib |
+| [chunked](snacks/chunked) | iterators, generators, `itertools` |
 
 ## Tooling
 
