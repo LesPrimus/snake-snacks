@@ -1,46 +1,46 @@
-"""Mask sensitive keys in (possibly nested) dictionaries."""
-
-from collections import UserDict
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping, Iterable
 from typing import Any
 
-SENSITIVE_KEYS = frozenset(
-    (
-        "password",
-        "secret",
+SENSITIVE_KEYS: frozenset[str] = frozenset(
+    {
         "api_key",
-        "auth",
         "credentials",
+        "password",
+        "auth",
         "token",
-    )
+        "secret",
+    }
 )
 
 
-class MaskedKey(UserDict[str, Any]):
-    def __init__(
-        self,
-        data: Mapping[str, Any],
-        *,
-        sensitive_keys: Iterable[str] = SENSITIVE_KEYS,
-        mask_value: str = "(MASKED)",
-    ):
-        self.sensitive_keys = set(sensitive_keys)
-        self.mask_value = mask_value
-        super().__init__(data)
-
-    def __setitem__(self, key: str, item: Any):
-        if key in self.sensitive_keys:
-            item = self.mask_value
-        elif isinstance(item, Mapping):
-            item = MaskedKey(
-                item, sensitive_keys=self.sensitive_keys, mask_value=self.mask_value
-            ).data
-        super().__setitem__(key, item)
-
-
 def mask_keys(
-    data: dict[str, Any],
-    sensitive_keys: Iterable[str] = SENSITIVE_KEYS,
+    mapping: Mapping[str, Any],
+    secrets: Iterable[str] = SENSITIVE_KEYS,
+    *,
     mask_value: str = "(MASKED)",
 ) -> dict[str, Any]:
-    return MaskedKey(data, sensitive_keys=sensitive_keys, mask_value=mask_value).data
+    secrets = frozenset(secrets)
+    return {
+        key: (
+            mask_value
+            if key in secrets
+            else mask_keys(value, secrets, mask_value=mask_value)
+            if isinstance(value, Mapping)
+            else value
+        )
+        for key, value in mapping.items()
+    }
+
+
+if __name__ == "__main__":
+    user_info = {
+        "inner": {
+            "location": "San Diego",
+        },
+        "name": "Trey",
+        "location": "San Diego",
+        "secret": "I dislike nectarines",
+    }
+    keys_to_mask = ["secret"]
+    masked_info = mask_keys(user_info, keys_to_mask)
+    print(masked_info)
